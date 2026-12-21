@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0B0F14" />
 <title>Un regalo per te · Babbo Natale segreto</title>
 <meta name="claude:search" content="Un piccolo film interattivo in pixel art per un Babbo Natale segreto: dal mappamondo si scende sulle Alpi, due sciatori fanno la pista, si fermano davanti alla telecamera e finiscono con una birra fuori da una baita. Alla fine chi lo guarda risponde se accetta la giornata e riceve un buono skipass stile retro." />
@@ -79,6 +79,35 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:var(--white);
     font-family:var(--pixel);font-weight:700;font-size:14px;padding:12px 14px;box-shadow:0 0 0 4px var(--black);z-index:20;display:none;text-align:center;max-width:92vw;line-height:1.6}
   .toast.show{display:block}
+  .btn,.skip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .rot{display:none;font-size:15px;color:var(--gold)}
+  #fs[hidden]{display:none}
+  @media (max-width:700px){
+    body{padding:10px 0 calc(28px + env(safe-area-inset-bottom))}
+    .brand{font-size:10.5px;margin:2px 8px 8px}
+    .screen{border-width:3px;box-shadow:none;border-left:0;border-right:0}
+    .dialog{margin:10px 8px 0;font-size:17px;min-height:76px;padding:10px 12px;border-width:3px}
+    .controls{margin-top:12px}
+    .start{gap:8px;padding:10px}
+    .start h1{font-size:clamp(20px,6.4vw,40px)}
+    .start p{font-size:clamp(13px,3.6vw,20px)}
+    .start .btn{padding:11px 16px;font-size:14px}
+    .skip{font-size:11px;padding:6px 8px;right:6px;top:6px}
+    .order,.ticket{margin-left:10px;margin-right:10px}
+    .order .row{font-size:16px}
+    .ticket{font-size:16px;padding:16px 14px 18px}
+    .ticket h2{font-size:16px}
+  }
+  @media (orientation:portrait) and (max-width:700px){ .rot{display:block} }
+  @media (orientation:landscape) and (max-height:540px){
+    body{padding:0;justify-content:flex-start;min-height:100dvh}
+    .brand{display:none}
+    .wrap{max-width:calc(100dvh*16/9)}
+    .screen{border:0;box-shadow:none}
+    body:not(.asked) .dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom));width:min(92vw,calc(100dvh*16/9 - 24px));
+      margin:0;background:rgba(11,15,20,.82);font-size:16px;min-height:0;z-index:6;border-width:2px}
+    body:not(.asked) .controls{display:none}
+  }
   @media (prefers-reduced-motion:reduce){.caret,.order .ask{animation:none}}
 </style>
 </head>
@@ -92,6 +121,7 @@
       <div class="start" id="start">
         <h1>C'È UN PACCO PER TE</h1>
         <p>Il tuo Babbo Natale segreto ha preparato una giornata. Alza il volume.</p>
+        <p class="rot">📱 Gira il telefono in orizzontale, si vede meglio</p>
         <button class="btn gold" id="go">🎁 APRI IL REGALO</button>
       </div>
     </div>
@@ -100,6 +130,7 @@
 
     <div class="controls">
       <button class="btn ghost" id="replay" disabled>↺ RIVEDI</button>
+      <button class="btn ghost" id="fs" hidden>⛶ SCHERMO INTERO</button>
     </div>
 
     <div class="order" id="order">
@@ -150,6 +181,7 @@
   const cv = document.getElementById('c');
   const g = cv.getContext('2d');
 
+  const MOBILE = matchMedia('(pointer:coarse)').matches || innerWidth<760;
   const QS = new URLSearchParams(location.search);
   const RAW = (QS.get('nome')||'').trim().slice(0,14);
   const FR = RAW ? RAW.toUpperCase() : 'RAFFAELE';
@@ -262,7 +294,7 @@
     cx*=2; cy*=2; Rr*=2; const W=GW, H=GH;
     D.fill(0);
     const sp=Math.sin(lat0*DEG), cp=Math.cos(lat0*DEG);
-    const step = Rr>2400 ? 2 : 1, fine = Rr>1000;
+    const step = Rr>2400 ? 3 : Rr>(MOBILE?500:1400) ? 2 : 1, fine = Rr>1000;
     const x0=Math.max(0,Math.floor(cx-Rr*1.07)), x1=Math.min(W,Math.ceil(cx+Rr*1.07));
     const y0=Math.max(0,Math.floor(cy-Rr*1.07)), y1=Math.min(H,Math.ceil(cy+Rr*1.07));
     for(let py=y0;py<y1;py+=step) for(let px=x0;px<x1;px+=step){
@@ -843,7 +875,7 @@
   function showToast(html,ms=3500){ toast.innerHTML=html; toast.classList.add('show'); clearTimeout(state.tt); state.tt=setTimeout(()=>toast.classList.remove('show'),ms); }
 
   function story(){
-    state.party=false; state.clinked=false; state.asked=false; rockets.length=0; sparks.length=0;
+    state.party=false; state.clinked=false; state.asked=false; document.body.classList.remove('asked'); rockets.length=0; sparks.length=0;
     orderEl.classList.remove('show'); ticket.classList.remove('show'); toast.classList.remove('show');
     noBtn.style.display=''; noBtn.style.transform=''; refusals=0; yesBtn.disabled=false;
     replayBtn.disabled=true; skipBtn.hidden=false;
@@ -851,7 +883,7 @@
     setScene('globe'); jingle();
   }
   function ask(){
-    if(state.asked) return; state.asked=true;
+    if(state.asked) return; state.asked=true; document.body.classList.add('asked');
     skipBtn.hidden=true; replayBtn.disabled=false; windOff();
     say(W_('BABBO NATALE SEGRETO')+'Allora, cazzo, questa giornata la accetti o no?');
     orderEl.classList.add('show'); setTimeout(()=>orderEl.scrollIntoView({behavior:'smooth',block:'center'}),200);
@@ -883,9 +915,14 @@
     ticket.classList.add('show'); setTimeout(()=>ticket.scrollIntoView({behavior:'smooth',block:'center'}),150);
   };
   replayBtn.onclick=story;
+  const fsBtn=document.getElementById('fs'), canFs=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+  async function goFull(){ if(!canFs||document.fullscreenElement) return; try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}); await screen.orientation?.lock?.('landscape'); }catch(e){} }
+  if(canFs){ fsBtn.hidden=false; fsBtn.onclick=goFull; }
   document.getElementById('go').onclick=()=>{
     try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
-    document.getElementById('start').style.display='none'; story();
+    document.getElementById('start').style.display='none';
+    if(MOBILE && innerHeight>innerWidth) goFull();
+    story();
   };
 
   // ---------- loop ----------
