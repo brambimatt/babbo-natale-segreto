@@ -573,7 +573,7 @@
       tag('MATTEO',mx-dx,my-lift-12,C.white); tag(FR,fx2+dx,fy2-lift-12,C.gold); }
     R(6,6,86,12,C.red); if(Math.floor(state.t*2)%2) R(10,10,4,4,'#fff'); T('LIVE · PISTA NERA',52,7,10,C.white,'VT323','center');
     const sp = s>0&&s<1 ? Math.round(38+70*Math.sin(Math.PI*s)+Math.sin(t*5)*3) : 0;
-    R(256,6,58,24,'#0b0f14cc'); T('VELOCITÀ',285,7,9,C.muted,'VT323','center'); T(sp+' km/h',285,15,13,C.gold,'VT323','center');
+    R(256,24,58,24,'#0b0f14cc'); T('VELOCITÀ',285,25,9,C.muted,'VT323','center'); T(sp+' km/h',285,33,13,C.gold,'VT323','center');
     R(0,158,W,22,'#0b0f14dd'); R(0,158,W,1,C.gold);
     const lead = sF>=sM ? [FR,'MATTEO'] : ['MATTEO',FR];
     const gap = Math.abs(sF-sM)*TOT/Math.max(20,sp)*1.4;
