@@ -98,14 +98,22 @@
     .ticket{font-size:16px;padding:16px 14px 18px}
     .ticket h2{font-size:16px}
   }
-  @media (orientation:portrait) and (max-width:700px){ .rot{display:block} }
+  @media (orientation:portrait) and (max-width:700px){
+    .rot{display:block}
+    body.asked .rot2{display:none}
+    .rot2{text-align:center;margin:12px 8px 0;font-size:14px;color:var(--muted)}
+    .start{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 35%,#1b2a4a 0%,#05070a 70%);gap:18px;padding:24px}
+    .start h1{font-size:clamp(30px,9vw,44px)}
+    .start p{font-size:18px}
+    .start .rot{font-size:17px}
+    .start .btn{font-size:18px;padding:16px 22px}
+  }
   @media (orientation:landscape) and (max-height:540px){
     body{padding:0;justify-content:flex-start;min-height:100dvh}
     .brand{display:none}
-    .wrap{max-width:calc(100dvh*16/9)}
+    .wrap{max-width:calc((100dvh - 62px)*16/9)}
     .screen{border:0;box-shadow:none}
-    body:not(.asked) .dialog{position:fixed;left:50%;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom));width:min(92vw,calc(100dvh*16/9 - 24px));
-      margin:0;background:rgba(11,15,20,.82);font-size:16px;min-height:0;z-index:6;border-width:2px}
+    .dialog{margin:6px 0 0;font-size:15px;min-height:0;height:56px;overflow:hidden;padding:6px 10px;border-width:2px;line-height:1.3}
     body:not(.asked) .controls{display:none}
   }
   @media (prefers-reduced-motion:reduce){.caret,.order .ask{animation:none}}
@@ -132,6 +140,7 @@
       <button class="btn ghost" id="replay" disabled>↺ RIVEDI</button>
       <button class="btn ghost" id="fs" hidden>⛶ SCHERMO INTERO</button>
     </div>
+    <p class="rot rot2">📱 Gira il telefono in orizzontale per vederlo più grande</p>
 
     <div class="order" id="order">
       <h3>🎁 C'È UN REGALO PER TE</h3>
