@@ -1124,12 +1124,27 @@
     say('<span class="ok">GIORNATA ACCETTATA.</span> Scegli la montagna e il giorno: al resto penso io. Buon Natale!');
     ticket.classList.add('show'); setTimeout(()=>ticket.scrollIntoView({behavior:'smooth',block:'center'}),150);
   };
-  replayBtn.onclick=story;
+  replayBtn.onclick=()=>{ unlockAudio(); story(); };
   const fsBtn=document.getElementById('fs'), canFs=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
   async function goFull(){ if(!canFs||document.fullscreenElement) return; try{ await document.documentElement.requestFullscreen({navigationUI:'hide'}); await screen.orientation?.lock?.('landscape'); }catch(e){} }
   if(canFs){ fsBtn.hidden=false; fsBtn.onclick=goFull; }
+  function silentWav(){ const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+    return URL.createObjectURL(new Blob([b],{type:'audio/wav'})); }
+  let keepAlive=null;
+  function unlockAudio(){
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    try{ if(!keepAlive){ keepAlive=new Audio(silentWav()); keepAlive.loop=true; keepAlive.setAttribute('playsinline',''); } keepAlive.play().catch(()=>{}); }catch(e){}
+    try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+    if(!ac) return;
+    if(ac.state!=='running') ac.resume().catch(()=>{});
+    try{ const b=ac.createBuffer(1,1,22050), src=ac.createBufferSource(); src.buffer=b; src.connect(ac.destination); src.start(0); }catch(e){}
+  }
+  ['touchend','click','pointerup'].forEach(ev=>document.addEventListener(ev,()=>{ if(ac && ac.state!=='running') unlockAudio(); },true));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && ac && ac.state!=='running') ac.resume().catch(()=>{}); });
   document.getElementById('go').onclick=()=>{
-    try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+    unlockAudio();
     document.getElementById('start').style.display='none';
     if(MOBILE && innerHeight>innerWidth) goFull();
     story();
